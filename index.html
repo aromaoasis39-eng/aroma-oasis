@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aroma Oasis</title>
+<style>
+body{
+font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+background:#f4f1ec;
+margin:0;
+padding:20px;
+color:#333;
+}
+.container{max-width:520px;margin:auto}
+.card{
+background:white;
+padding:16px;
+border-radius:14px;
+box-shadow:0 6px 16px rgba(0,0,0,0.08);
+margin-bottom:16px;
+}
+h1{text-align:center}
+h2{margin-top:0}
+input{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:8px;
+border:1px solid #ccc;
+font-size:16px;
+}
+button{
+width:100%;
+padding:11px;
+border:none;
+border-radius:10px;
+background:#7a9e7e;
+color:white;
+font-size:16px;
+font-weight:600;
+margin-top:6px;
+}
+.result{
+background:#f2f2f2;
+padding:10px;
+border-radius:8px;
+margin-top:8px;
+}
+.item{
+background:#fafafa;
+padding:8px;
+border-radius:6px;
+margin-top:6px;
+border:1px solid #eee;
+}
+small{color:#777}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🕯️ Aroma Oasis</h1>
+<small>Tool per candlemaker</small>
+
+<div class="card">
+<h2>Calcolo Fragranza</h2>
+<input id="wax" type="number" placeholder="Grammi di cera">
+<button onclick="calcFrag()">Calcola</button>
+<div class="result" id="fragResult"></div>
+</div>
+
+<div class="card">
+<h2>Calcolo Costo Candela</h2>
+<input id="waxGr" type="number" placeholder="Grammi cera">
+<input id="waxCost" type="number" placeholder="Costo cera €/kg">
+<input id="fragCost" type="number" placeholder="Costo fragranza €">
+<input id="wickCost" type="number" placeholder="Costo stoppino €">
+<input id="jarCost" type="number" placeholder="Costo contenitore €">
+<button onclick="calcCost()">Calcola</button>
+<div class="result" id="costResult"></div>
+</div>
+
+<div class="card">
+<h2>Prezzo Etsy</h2>
+<input id="etsyCost" type="number" placeholder="Costo produzione €">
+<button onclick="calcEtsy()">Calcola prezzo Etsy</button>
+<div class="result" id="etsyResult"></div>
+</div>
+
+<div class="card">
+<h2>Salva Prodotti</h2>
+<input id="pname" placeholder="Nome candela">
+<input id="pprice" type="number" placeholder="Prezzo vendita €">
+<button onclick="saveProduct()">Salva</button>
+<div id="productList"></div>
+</div>
+
+<div class="card">
+<h2>Planner Produzione</h2>
+<input id="task" placeholder="Cosa produrre">
+<input id="date" type="date">
+<button onclick="saveTask()">Aggiungi</button>
+<div id="taskList"></div>
+</div>
+
+</div>
+
+<script>
+function calcFrag(){
+let wax=parseFloat(document.getElementById("wax").value)||0;
+let r6=(wax*0.06).toFixed(2);
+let r8=(wax*0.08).toFixed(2);
+let r10=(wax*0.10).toFixed(2);
+document.getElementById("fragResult").innerHTML=
+"6% → "+r6+" g<br>8% → "+r8+" g<br>10% → "+r10+" g";
+}
+
+function calcCost(){
+let wax=parseFloat(document.getElementById("waxGr").value)||0;
+let waxCost=parseFloat(document.getElementById("waxCost").value)||0;
+let frag=parseFloat(document.getElementById("fragCost").value)||0;
+let wick=parseFloat(document.getElementById("wickCost").value)||0;
+let jar=parseFloat(document.getElementById("jarCost").value)||0;
+let waxTotal=(wax/1000)*waxCost;
+let total=waxTotal+frag+wick+jar;
+let price=total*2.7;
+let profit=price-total;
+document.getElementById("costResult").innerHTML=
+"Costo candela: €"+total.toFixed(2)+"<br>"+
+"Prezzo consigliato: €"+price.toFixed(2)+"<br>"+
+"Profitto: €"+profit.toFixed(2);
+}
+
+function calcEtsy(){
+let cost=parseFloat(document.getElementById("etsyCost").value)||0;
+let listing=0.20;
+let percent=0.105;
+let price=(cost+listing)/(1-percent);
+let profit=price-cost;
+document.getElementById("etsyResult").innerHTML=
+"Prezzo Etsy consigliato: €"+price.toFixed(2)+"<br>"+
+"Profitto stimato: €"+profit.toFixed(2);
+}
+
+function saveProduct(){
+let name=document.getElementById("pname").value;
+let price=document.getElementById("pprice").value;
+let products=JSON.parse(localStorage.getItem("products")||"[]");
+products.push({name,price});
+localStorage.setItem("products",JSON.stringify(products));
+renderProducts();
+}
+
+function renderProducts(){
+let products=JSON.parse(localStorage.getItem("products")||"[]");
+let html="";
+products.forEach(p=>{
+html+=`<div class="item"><b>${p.name}</b><br>Prezzo: €${p.price}</div>`;
+});
+document.getElementById("productList").innerHTML=html;
+}
+
+function saveTask(){
+let task=document.getElementById("task").value;
+let date=document.getElementById("date").value;
+let tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+tasks.push({task,date});
+localStorage.setItem("tasks",JSON.stringify(tasks));
+renderTasks();
+}
+
+function renderTasks(){
+let tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+let html="";
+tasks.forEach(t=>{
+html+=`<div class="item">${t.task}<br><small>${t.date}</small></div>`;
+});
+document.getElementById("taskList").innerHTML=html;
+}
+
+renderProducts();
+renderTasks();
+</script>
+
+</body>
+</html>
